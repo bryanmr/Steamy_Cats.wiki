@@ -52,3 +52,22 @@ The fourth line, `f&&/^\t\t\t\t\t"[0-9]+"$/{n=1;print;next}`, requires `f` to al
 The fifth line, `n&&/^\t\t\t\t}$/{n=0;f=0} ; n' "$1"`, Contains two separate actions. The first is `n&&/^\t\t\t\t}$/{n=0;f=0}` which says if we find a closing bracket (this closes our "Apps" section) to set `n=0,f=0` which means we won't do anything else until we find another `"Apps"` section. Since that shouldn't be possible, this means the script is effectively done.
 
 The second part of the fifth line, simply `n`, says to print the record if `n` is set. This will be true after we find our first game in the `"Apps"` section and print until we trigger the preceding pattern.
+## More awk
+```
+awk '/^\t\t\t\t\t"[0-9]+"$/ {split($0,a,"\"");
+    print > "/var/tmp/Steamy_Cats/fragments/"a[2];next}
+    {print >> "/var/tmp/Steamy_Cats/fragments/"a[2]}' <<< "$apps_section"
+```
+## Even more awk
+```
+      awk '{print $1 "," $2}' | awk -F',' 'BEGIN {v[0]="Borked";v[1]="Bronze";
+      v[2]="Silver";v[3]="Gold";v[4]="Platinum"} { list[$2]=$2 }
+    /Borked/ { total[$2]+=$1 }
+    /Bronze/ { total[$2]+=$1 ; sum[$2]+=($1*1) }
+    /Silver/ { total[$2]+=$1 ; sum[$2]+=($1*2) }
+    /Gold/ { total[$2]+=$1 ; sum[$2]+=($1*3) }
+    /Platinum/ { total[$2]+=$1 ; sum[$2]+=($1*4)}
+    END { for(game in list)
+    printf "\t\t\t\t\t\t\t\"302\"\t\t\"PDB MEAN %s\"\n",
+    v[int((sum[game]/total[game])+.5)] >> "/var/tmp/Steamy_Cats/fragments/"game }'
+```
